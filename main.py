@@ -23,6 +23,14 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email import encoders
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+
+def home():
+    return "Orion Solana Checker is running!"
 
 # Parse command-line args
 def parse_args():
@@ -216,15 +224,14 @@ def main():
         # Generate 32-byte seed -> derive valid keypair -> check wallet
         seed = secrets.token_bytes(32)
         keypair = Keypair.from_seed(seed)
-        type(keypair)  # <class 'solders.keypair.Keypair'>
-        if trial == 1:
-            keypair = "4NRg3Uck41QQeeNpkRW2Lu13uwmXaudB9potV7tEFwrh99pTMxA1iLujHDCy2iq6Gd1YwDpnKexaDLBTgKVBWiG"
-            # keypair = "FZd998uq2Xn63ajSoD9U9pwe9cCyxQ2V39av2TjYTqaU4LoQKmikU6JU5KFBmB2ai9UmszTUQQ5Z7g9guCXyKaS"
-            keypair = Keypair.from_base58_string(keypair)
 
         private_key_bytes = bytes(keypair)  # 64-byte format (32 seed + 32 pubkey)
         get_wallet_details(private_key_bytes)
         time.sleep(0.5)  # To avoid API rate limits (public RPC ~40 req/10s)
 
 if __name__ == '__main__':
-    main()
+    import threading
+    
+    threading.Thread(target=main, daemon=True).start()
+
+    app.run(host="0.0.0.0", port=5000)
